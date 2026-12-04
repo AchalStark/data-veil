@@ -225,15 +225,22 @@ onMounted(async () => {
 
 <template>
   <header class="top">
-    <div>
-      <h1>DataVeil</h1>
-      <p class="muted">Your bank statement is analysed in this browser. Only whole-percent shares and bands can ever leave it.</p>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M12 2.5 4.5 5.3v5.9c0 4.6 3.1 8.6 7.5 10.3 4.4-1.7 7.5-5.7 7.5-10.3V5.3L12 2.5z" />
+        <path d="m8.6 12 2.4 2.4 4.4-4.6" stroke-linecap="round" />
+      </svg>
+      <div>
+        <h1>DATA<span>VEIL</span></h1>
+        <p class="tag">zero-trust · local-first · SNH-WD-03</p>
+      </div>
     </div>
     <p class="pill" role="status">
       <span class="dot" :class="online ? 'on' : 'off'" aria-hidden="true"></span>
-      {{ online ? "Online" : "Offline" }} · outbox {{ outboxCount }}
+      {{ online ? "Link up" : "Offline" }} · outbox {{ outboxCount }}
     </p>
   </header>
+  <p class="hero">Your bank statement is analysed <strong>inside this browser tab</strong>. Only whole-percent shares and bands can ever leave it.</p>
 
   <section class="controls" aria-label="Analysis settings">
     <label>City <input v-model="city" size="12" /> <span class="muted">→ only <strong>{{ cityTier }}</strong> is used</span></label>

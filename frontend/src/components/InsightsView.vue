@@ -4,6 +4,8 @@ import { Bar } from "vue-chartjs";
 import { Chart, BarElement, CategoryScale, LinearScale, Tooltip, Legend } from "chart.js";
 
 Chart.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
+Chart.defaults.color = "#8a9bb0"; // matches --muted on the dark theme
+Chart.defaults.font.family = 'ui-monospace, "Cascadia Code", Consolas, monospace';
 
 const props = defineProps({ insights: { type: Array, required: true }, meta: { type: Object, required: true } });
 const nice = (c) => c.replace(/_/g, " ");
@@ -12,13 +14,13 @@ const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 const chartData = computed(() => ({
   labels: props.insights.map((c) => nice(c.category)),
   datasets: [
-    { label: "You", data: props.insights.map((c) => c.your_share), backgroundColor: "#2a78d6", borderRadius: 4 },
-    { label: "Similar households (median)", data: props.insights.map((c) => c.band_median), backgroundColor: "#b5b4ad", borderRadius: 4 },
+    { label: "You", data: props.insights.map((c) => c.your_share), backgroundColor: "#3ad6ff", borderRadius: 4 },
+    { label: "Similar households (median)", data: props.insights.map((c) => c.band_median), backgroundColor: "#4a5b6e", borderRadius: 4 },
   ],
 }));
 const options = {
   indexAxis: "y", responsive: true, maintainAspectRatio: false,
-  scales: { x: { title: { display: true, text: "% of monthly spending" }, grid: { color: "#ecebe7" } }, y: { grid: { display: false } } },
+  scales: { x: { title: { display: true, text: "% of monthly spending" }, grid: { color: "#1b2836" } }, y: { grid: { display: false } } },
   plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.raw}%` } } },
 };
 const totalSaving = computed(() => props.insights.reduce((s, c) => s + c.potentialMonthlySaving, 0));
