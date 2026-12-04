@@ -1,8 +1,12 @@
 <div align="center">
 
-# 🛡️ DataVeil
+<img src="frontend/public/favicon.svg" width="88" alt="DataVeil logo: a half-veiled eye" />
 
-### Spending insights from your bank statement — without the statement ever leaving your browser.
+# DataVeil
+
+### See where your money goes. Keep your statement to yourself.
+
+Spending insights from your bank statement, computed in your browser. The server gets 315 bytes of percentages, never the statement.
 
 [![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
@@ -15,6 +19,10 @@
 **SpectoV National Hackathon (SNH'26) · Web Development · SNH-WD-03 "DataShadow Web: Zero-Trust Personal Data Architecture"**
 
 [Features](#-features) · [How it works](#-how-it-works) · [Quick start](#-quick-start) · [Demo](#-demo) · [Deploy](#-deploy) · [Limits](#-limits)
+
+<br />
+
+<img src="docs/screenshots/hero.jpg" alt="DataVeil landing page: headline, call to action and the full 315-byte payload" width="860" />
 
 </div>
 
@@ -39,9 +47,30 @@ shares and coarse bands — to compare you with similar households.
 
 </div>
 
+## 🖼️ The site
+
+One page, built like a product site: a sticky nav, a hero showing the exact payload that leaves your device, then a
+**live demo** framed as an app window, followed by features, how it works, a *shared vs never shared* security panel and
+a call to action. Click **Try the demo** anywhere and the sample statement loads and scrolls into view.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/insights.jpg" alt="Insights tab: possible saving, bar chart of your shares against similar households, and a table with local merchant names" /></td>
+    <td width="50%"><img src="docs/screenshots/payload.jpg" alt="Payload inspector: 19,901 bytes a typical app would send next to the 315 bytes DataVeil sends" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Insights</b>: server flags, rebuilt locally with merchants and ₹ savings</sub></td>
+    <td align="center"><sub><b>Payload inspector</b>: what a typical app sends vs what DataVeil sends</sub></td>
+  </tr>
+</table>
+
+The look is a dark SaaS theme with a violet-to-cyan brand gradient and the half-veiled-eye mark. It uses **system fonts
+only and no CDN**, so the page makes no third-party requests; a privacy app should not leak visits to a font host. The
+layout is checked down to 375 px phones, and wide tables scroll inside their card.
+
 ## ✨ Features
 
-| Brief requirement | How DataVeil does it | Screen |
+| Brief requirement | How DataVeil does it | Demo tab |
 |---|---|---|
 | 🔍 **Identify sensitive fields** | Rates every column SAFE → CRITICAL from its header and its values: email, PAN, Aadhaar, card numbers (Luhn-checked), phone, account numbers | Field map |
 | 🧭 **Decide local vs remote automatically** | A policy engine picks LOCAL / REMOTE / HYBRID / QUEUE / BLOCK for each step at runtime, from detected fields, group sizes, guard result, connectivity and consent — with the reason | Execution timeline |
@@ -128,7 +157,8 @@ npm install
 npm run dev                      # http://localhost:5173 — /api is proxied to :8000
 ```
 
-Open the app, click **Use sample statement**, tick consent, then **Compare with similar households**.
+Open the app and click **Try the demo** (or **Use sample statement** in the demo window), tick consent, then
+**Compare with similar households**.
 
 ## 🧪 Tests
 
@@ -157,13 +187,16 @@ frontend/
 │  ├─ services/      categories · classifier · transformer · payloadGuard · policyEngine
 │  │                 pipeline (worker wrapper) · store (IndexedDB snapshot + outbox)
 │  ├─ workers/       pipeline.worker.js — parse + classify + aggregate off the main thread
-│  ├─ components/    FieldMap · ExecutionTimeline · PayloadInspector · InsightsView · AuditLog
-│  └─ App.vue        planner decision → guardedPost / snapshot / outbox, online flush, demo attacks
-├─ public/sample-statement.csv
+│  ├─ components/    SiteHeader (nav + hero) · SiteFooter (features, how it works, security, footer)
+│  │                 BrandMark (logo) · FieldMap · ExecutionTimeline · PayloadInspector · InsightsView · AuditLog
+│  ├─ style.css      product-site theme, system fonts only
+│  └─ App.vue        landing page + demo window; planner decision → guardedPost / snapshot / outbox, demo attacks
+├─ public/           sample-statement.csv · favicon.svg
 └─ tests/core.test.mjs
 backend/
 ├─ app/              schemas.py (allowlist) · main.py (3 endpoints) · benchmarks.py (synthetic)
 └─ tests/test_api.py
+docs/screenshots/                    images used in this README
 scripts/make_sample_csv.py           fake bank statement (Oct–Nov 2026)
 render.yaml                          Render blueprint for the API
 ```
