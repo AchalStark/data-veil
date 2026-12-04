@@ -11,6 +11,8 @@ import ExecutionTimeline from "@/components/ExecutionTimeline.vue";
 import PayloadInspector from "@/components/PayloadInspector.vue";
 import InsightsView from "@/components/InsightsView.vue";
 import AuditLog from "@/components/AuditLog.vue";
+import SiteHeader from "@/components/SiteHeader.vue";
+import SiteFooter from "@/components/SiteFooter.vue";
 
 const API = import.meta.env.VITE_API_BASE ?? ""; // empty in dev: Vite proxies /api to FastAPI
 const TABS = [
@@ -76,6 +78,10 @@ async function load(text, name) {
 }
 const onFile = async (e) => { const f = e.target.files[0]; if (f) await load(await f.text(), f.name); };
 const useSample = async () => load(await (await fetch("/sample-statement.csv")).text(), "the sample statement");
+async function trySample() {
+  document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
+  await useSample();
+}
 
 function show(result) {
   insights.value = rehydrate(result, data.value.agg);
@@ -224,52 +230,59 @@ onMounted(async () => {
 </script>
 
 <template>
-  <header class="top">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
-        <path d="M12 2.5 4.5 5.3v5.9c0 4.6 3.1 8.6 7.5 10.3 4.4-1.7 7.5-5.7 7.5-10.3V5.3L12 2.5z" />
-        <path d="m8.6 12 2.4 2.4 4.4-4.6" stroke-linecap="round" />
-      </svg>
-      <div>
-        <h1>DATA<span>VEIL</span></h1>
-        <p class="tag">zero-trust · local-first · SNH-WD-03</p>
+  <SiteHeader @try="trySample" />
+
+  <section id="demo" class="section demo">
+    <div class="container">
+      <p class="eyebrow">Live demo</p>
+      <h2 class="section-title">Try it on a real statement</h2>
+      <p class="section-lede">Everything below runs in this tab. Open your browser's network panel and watch: one small request, or none.</p>
+
+      <div class="app-window">
+        <div class="window-bar">
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="window-title">Processed on this device</span>
+          <p class="pill" role="status">
+            <span class="dot" :class="online ? 'on' : 'off'" aria-hidden="true"></span>
+            {{ online ? "Online" : "Offline" }} · {{ outboxCount }} queued
+          </p>
+        </div>
+
+        <section class="controls" aria-label="Analysis settings">
+          <label class="field">City <input v-model="city" size="12" /> <span class="muted">only <strong>{{ cityTier }}</strong> is used</span></label>
+          <label><input type="checkbox" v-model="consent" /> I agree to send category shares and bands for comparison</label>
+          <label><input type="checkbox" v-model="simOffline" /> Simulate offline</label>
+          <button type="button" class="primary" :disabled="!data" @click="compare">Compare with similar households</button>
+          <p v-if="status" class="status" role="status">{{ status }}</p>
+        </section>
+
+        <nav class="tabs" role="tablist">
+          <button v-for="t in TABS" :key="t.id" type="button" role="tab" :aria-selected="tab === t.id"
+                  :disabled="(t.needsData && !data) || (t.needsInsights && !insights)" @click="tab = t.id">{{ t.label }}</button>
+        </nav>
+
+        <main class="window-body">
+          <section v-if="tab === 'upload'" class="card upload">
+            <h3>Load a bank statement</h3>
+            <p class="muted">A CSV with <code>date</code>, <code>description</code>, <code>amount</code> and <code>type</code> columns. It is read here and never uploaded.</p>
+            <div class="upload-actions">
+              <label class="file primary">Choose CSV <input type="file" accept=".csv,text/csv" @change="onFile" /></label>
+              <button type="button" @click="useSample">Use sample statement</button>
+            </div>
+            <p v-if="busy" role="status">Reading in a Web Worker…</p>
+            <p v-if="error" class="error" role="alert">{{ error }}</p>
+          </section>
+          <FieldMap v-else-if="tab === 'fields'" :columns="data.classifications" />
+          <ExecutionTimeline v-else-if="tab === 'timeline'" :steps="plan" />
+          <PayloadInspector v-else-if="tab === 'payload'" :naive-bytes="data.naiveBytes" :naive-preview="data.naivePreview"
+                            :row-count="data.rowCount" :classifications="data.classifications" :transform="transform" :guard="guard" :demo="demo"
+                            @inject="injectAccount" @backup="backupRaw" />
+          <InsightsView v-else-if="tab === 'insights'" :insights="insights" :meta="meta" />
+          <AuditLog v-else :entries="audit" />
+        </main>
       </div>
     </div>
-    <p class="pill" role="status">
-      <span class="dot" :class="online ? 'on' : 'off'" aria-hidden="true"></span>
-      {{ online ? "Link up" : "Offline" }} · outbox {{ outboxCount }}
-    </p>
-  </header>
-  <p class="hero">Your bank statement is analysed <strong>inside this browser tab</strong>. Only whole-percent shares and bands can ever leave it.</p>
-
-  <section class="controls" aria-label="Analysis settings">
-    <label>City <input v-model="city" size="12" /> <span class="muted">→ only <strong>{{ cityTier }}</strong> is used</span></label>
-    <label><input type="checkbox" v-model="consent" /> I agree to send category shares and bands for comparison</label>
-    <label><input type="checkbox" v-model="simOffline" /> Simulate offline</label>
-    <button type="button" class="primary" :disabled="!data" @click="compare">Compare with similar households</button>
-    <p v-if="status" class="status" role="status">{{ status }}</p>
   </section>
 
-  <nav class="tabs" role="tablist">
-    <button v-for="t in TABS" :key="t.id" type="button" role="tab" :aria-selected="tab === t.id"
-            :disabled="(t.needsData && !data) || (t.needsInsights && !insights)" @click="tab = t.id">{{ t.label }}</button>
-  </nav>
-
-  <main>
-    <section v-if="tab === 'upload'" class="card">
-      <h2>Load a bank statement</h2>
-      <p>A CSV with <code>date</code>, <code>description</code>, <code>amount</code> and <code>type</code> columns. It is read here and never uploaded.</p>
-      <label class="file">Choose CSV <input type="file" accept=".csv,text/csv" @change="onFile" /></label>
-      <button type="button" @click="useSample">Use sample statement</button>
-      <p v-if="busy" role="status">Reading in a Web Worker…</p>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
-    </section>
-    <FieldMap v-else-if="tab === 'fields'" :columns="data.classifications" />
-    <ExecutionTimeline v-else-if="tab === 'timeline'" :steps="plan" />
-    <PayloadInspector v-else-if="tab === 'payload'" :naive-bytes="data.naiveBytes" :naive-preview="data.naivePreview"
-                      :row-count="data.rowCount" :classifications="data.classifications" :transform="transform" :guard="guard" :demo="demo"
-                      @inject="injectAccount" @backup="backupRaw" />
-    <InsightsView v-else-if="tab === 'insights'" :insights="insights" :meta="meta" />
-    <AuditLog v-else :entries="audit" />
-  </main>
+  <SiteFooter @try="trySample" />
 </template>
