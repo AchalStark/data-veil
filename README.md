@@ -75,7 +75,7 @@ layout is checked down to 375 px phones, and wide tables scroll inside their car
 | 🔍 **Identify sensitive fields** | Rates every column SAFE → CRITICAL from its header and its values: email, PAN, Aadhaar, card numbers (Luhn-checked), phone, account numbers | Field map |
 | 🧭 **Decide local vs remote automatically** | A policy engine picks LOCAL / REMOTE / HYBRID / QUEUE / BLOCK for each step at runtime, from detected fields, group sizes, guard result, connectivity and consent — with the reason | Execution timeline |
 | 🔒 **Transform before sending** | Aggregation → whole-percent shares, income and count bucketing, city → tier, small-group suppression; a guard checks the allowlist and scans every key **and** value | Payload inspector |
-| 📡 **Restricted connectivity** | Cached benchmark snapshot gives a labelled approximate result; the minimized payload waits in an IndexedDB outbox and is delivered on reconnect (4 s timeout) | Insights |
+| 📡 **Restricted connectivity** | Cached benchmark snapshot gives a labelled approximate result; the minimized payload waits in an IndexedDB outbox and is delivered on reconnect (4 s timeout). A service worker caches the app shell, so a reload works offline | Insights |
 | 🧩 **Rebuild results without raw data** | The server returns flags and rule IDs; the browser joins them back to local merchants and computes ₹ savings | Insights |
 | 📜 **Transparency** | Every decision and every byte sent is logged; two built-in attacks (“Inject account number”, “Back up raw CSV”) are blocked before any request | Audit log |
 
@@ -192,6 +192,7 @@ frontend/
 │  ├─ style.css      product-site theme, system fonts only
 │  └─ App.vue        landing page + demo window; planner decision → guardedPost / snapshot / outbox, demo attacks
 ├─ public/           sample-statement.csv · favicon.svg
+├─ vite.config.js    dev proxy · vite-plugin-pwa app-shell cache (build files only, never /api)
 └─ tests/core.test.mjs
 backend/
 ├─ app/              schemas.py (allowlist) · main.py (3 endpoints) · benchmarks.py (synthetic)
@@ -217,7 +218,7 @@ We'd rather say these than have a judge find them:
 - The 5-transaction group rule is a basic guard, **not formal anonymity** (no k-anonymity or differential privacy).
 - A compromised browser, extension or dependency can read local data. Client checks are defence in depth; the **server schema is the hard boundary**.
 - Offline comparison uses a coarser snapshot (city tier only, no income band), so it is labelled approximate.
-- The app shell isn't cached for offline use: a page reload while offline fails. Data, snapshot and outbox survive.
+- Offline reload needs one earlier online visit, so the service worker can cache the app. The service worker runs in production builds only (`npm run build`), not in `npm run dev`.
 - The outbox flushes on the `online` event, on page load and after any successful send; it does not poll.
 - The audit log lives in memory for the session only.
 - Render's free tier sleeps: the first request after idle can exceed the 4 s timeout and land in the outbox. Open `/api/v1/health` a minute before a demo.

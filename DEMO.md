@@ -14,7 +14,7 @@ connection.
 | 1:50 | Tick consent → Execution timeline, then inspector right card | Each step and its reason. "We send 315 bytes: shares and bands. Rent had 1 payment, so it was merged away." |
 | 2:40 | **Compare with similar households** → Insights | "Food delivery is 13% vs 6% for similar households. Zomato and Swiggy names come from your browser; the server never saw them." |
 | 3:20 | Inspector → **Inject account number into payload**, then **Back up raw CSV to cloud** | Both BLOCK, no request in the Network tab. Then run the curl below: "Even if the browser were bypassed, the server returns 422 and doesn't echo the number." |
-| 4:00 | Tick **Simulate offline** → Compare | Approximate result from the cached snapshot, outbox 1. Untick: the outbox flushes and the exact server answer replaces it. |
+| 4:00 | Tick **Simulate offline** → Compare | Approximate result from the cached snapshot, status shows 1 queued. Untick: the outbox flushes and the exact server answer replaces it. Bonus: DevTools → Network → Offline, then reload — the app still opens from its cached shell. |
 | 4:40 | Audit log | Every event with the bytes sent. Close on the limits slide. |
 
 ```bash
